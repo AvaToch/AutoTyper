@@ -1,43 +1,202 @@
-<p align="center">
-<a href="README.md"><img src="https://img.shields.io/badge/English-27272a?style=for-the-badge&labelColor=09090b" alt="English"></a> <a href="README.ru.md"><img src="https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-18181b?style=for-the-badge&labelColor=09090b" alt="Русский"></a>
-</p>
+<div align="center">
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&color=09090b&height=124&text=AutoTyper&fontColor=f4f4f5&fontSize=44&desc=AvaToch&descAlignY=80&descColor=71717a" alt="AutoTyper">
+**English** | [Русский](./README.ru.md)
+
+<img src="./assets/hero.svg" width="900" alt="AutoTyper - Line-by-line text automation for Windows">
+
+<br>
+
+[**Download EXE**](https://github.com/AvaToch/AutoTyper/releases/latest/download/AutoTyper.exe) · [**Latest Release**](https://github.com/AvaToch/AutoTyper/releases/latest) · [**All Releases**](https://github.com/AvaToch/AutoTyper/releases) · [**Report a Bug**](https://github.com/AvaToch/AutoTyper/issues)
+
+`Windows 11 x64` `Python` `WebView2` `Win32 API` `Unicode`
+
+</div>
+
+---
 
 # AutoTyper
 
 Send prepared text to a selected Windows window one line at a time.
 
-<a href="https://github.com/AvaToch/AutoTyper/releases/latest"><img src="https://img.shields.io/badge/Download-18181b?style=for-the-badge&labelColor=09090b" alt="Download"></a> <a href="https://github.com/AvaToch/AutoTyper/releases"><img src="https://img.shields.io/badge/Windows%20x64-27272a?style=for-the-badge&labelColor=09090b" alt="Windows x64"></a>
+AutoTyper combines a WebView2 editor with native Windows input methods, configurable timing and keyboard shortcuts.
 
-## Architecture
+## 01 / Download & Releases
 
-A Python controller connects a WebView2 editor to Win32 clipboard and Unicode input. If writing the clipboard fails, the current paste is cancelled before Ctrl+V.
+| Distribution | Description |
+|---|---|
+| [**AutoTyper.exe**](https://github.com/AvaToch/AutoTyper/releases/latest/download/AutoTyper.exe) | Portable Windows x64 executable |
+| [**SHA256SUMS.txt**](https://github.com/AvaToch/AutoTyper/releases/latest/download/SHA256SUMS.txt) | Release integrity checksums |
+| [**Latest Release**](https://github.com/AvaToch/AutoTyper/releases/latest) | Downloads and release notes |
+| [All Releases](https://github.com/AvaToch/AutoTyper/releases) | Previous versions |
 
-## Requirements and limitations
+> [!IMPORTANT]
+> Download the executable and checksum file from the same release.
 
-Windows 11 x64 and WebView2. Some apps block synthetic input. Clipboard history and saved text can retain data. Keep passwords and private material out of scripts.
+Verify the executable in PowerShell:
 
-## Quick Start & User Guide
+```powershell
+Get-FileHash .\AutoTyper.exe -Algorithm SHA256
+```
 
-1. From the same release download [AutoTyper.exe](https://github.com/AvaToch/AutoTyper/releases/latest/download/AutoTyper.exe) and [SHA256SUMS.txt](https://github.com/AvaToch/AutoTyper/releases/latest/download/SHA256SUMS.txt). Compare the PowerShell hash with the matching filename. Stop if it differs.
+Compare the result with the matching entry in `SHA256SUMS.txt`. Stop if the hashes differ.
 
-   ```powershell
-   Get-FileHash .\AutoTyper.exe -Algorithm SHA256
-   ```
+## 02 / Features
 
-2. Save the portable EXE in its own folder. Open Notepad, launch AutoTyper and select the target. Add two test lines. Disable automatic Enter and set one repetition for the first run.
+| Feature | Description |
+|---|---|
+| Target selection | Choose the Windows window that receives text |
+| Line-by-line input | Process prepared text one line at a time |
+| Paste mode | Insert text through the Windows clipboard |
+| Type mode | Send individual Unicode characters |
+| Countdown | Configure a delay before input begins |
+| Timing controls | Adjust line and character delays |
+| Repetitions | Configure repeated execution |
+| Automatic Enter | Optionally submit each line |
+| Keyboard shortcuts | Start, stop or interrupt active input |
 
-3. Choose Paste for Ctrl+V or Type for individual Unicode characters. Adjust countdown, line delay and character delay. Confirm focus before starting.
+## 03 / Architecture
 
-4. F6 starts or stops the job by default. Esc stops active typing. Check the target after a test run before enabling Enter or repeats.
+```text
+AutoTyper
+├── WebView2
+│   └── Text Editor & Settings
+├── Python Controller
+│   ├── Target Selection
+│   ├── Timing & Repetitions
+│   └── Keyboard Shortcuts
+└── Win32 Input
+    ├── Clipboard Paste
+    └── Unicode Character Input
+```
 
-5. Stop the job and close the app. Back up `%APPDATA%\AutoTyper\data.json` before renaming it to reset settings and text. Delete the portable EXE to uninstall.
+| Component | Responsibility |
+|---|---|
+| Python | Application logic and input scheduling |
+| WebView2 | Text editor and configuration interface |
+| Win32 API | Native Windows integration |
+| Win32 Clipboard | Clipboard-based text insertion |
+| Unicode Input | Individual character input |
 
-## Feedback & Bug Reports
+### Input methods
 
-Include the app version, Windows build, steps, expected result and actual result. Remove keys, personal paths and private data from screenshots and logs.
+| Mode | Behavior |
+|---|---|
+| **Paste** | Writes the current line to the Windows clipboard and sends `Ctrl+V` |
+| **Type** | Sends individual Unicode characters using the configured timing |
 
-[ambroztimur@gmail.com](mailto:ambroztimur@gmail.com) · [GitHub Issues](https://github.com/AvaToch/AutoTyper/issues) · [Telegram @avatoch](https://t.me/avatoch)
+> [!NOTE]
+> If writing to the clipboard fails, AutoTyper cancels the current paste before sending `Ctrl+V`. This prevents accidentally pasting previous clipboard content through that operation.
 
-Copyright (c) 2026 AvaToch - [All Rights Reserved](LICENSE)
+## 04 / Requirements & Limitations
+
+| Requirement | Details |
+|---|---|
+| Operating system | Windows 11 x64 |
+| Runtime | Microsoft Edge WebView2 |
+| Target application | A compatible window that accepts the selected input method |
+
+Some applications may reject synthetic input or clipboard operations.
+
+> [!WARNING]
+> Clipboard history and saved application data can retain text. Never include passwords, API keys or private information in prepared scripts.
+
+> [!CAUTION]
+> Confirm the target window and keyboard focus before starting. Automatic Enter can submit text immediately.
+
+## 05 / Quick Start & User Guide
+
+### First run
+
+1. Download and verify `AutoTyper.exe`.
+2. Save it in a dedicated folder.
+3. Open Windows Notepad.
+4. Launch AutoTyper.
+5. Select Notepad as the target window.
+6. Add two sample lines.
+
+```text
+Hello from AutoTyper.
+This is a second sample line.
+```
+
+7. Disable automatic Enter.
+8. Set the repetition count to one.
+9. Select an input method.
+10. Confirm the target window and start the job.
+
+### Input configuration
+
+| Setting | Purpose |
+|---|---|
+| Countdown | Time before the first line is sent |
+| Line delay | Pause between lines |
+| Character delay | Pause between individual characters in Type mode |
+| Repetitions | Number of execution cycles |
+| Automatic Enter | Submit a line after entering it |
+
+### Keyboard shortcuts
+
+| Shortcut | Action |
+|---|---|
+| <kbd>F6</kbd> | Start or stop the job by default |
+| <kbd>Esc</kbd> | Interrupt active typing |
+
+> [!TIP]
+> Check the target window after the first run before enabling automatic Enter or multiple repetitions.
+
+### Settings and saved text
+
+Application data is stored in:
+
+```text
+%APPDATA%\AutoTyper\data.json
+```
+
+To reset the application:
+
+1. Stop the active job.
+2. Close AutoTyper.
+3. Back up `data.json`.
+4. Rename the original file.
+5. Restart the application.
+
+This resets settings and saved text.
+
+### Uninstall
+
+Stop any active job, close AutoTyper and delete the portable executable.
+
+Remove the application data folder separately if you no longer need its contents.
+
+## 06 / Feedback & Bug Reports
+
+Please include:
+
+- AutoTyper version
+- Windows version and build
+- Target application
+- Selected input method
+- Timing configuration
+- Steps to reproduce
+- Expected and actual results
+
+> [!CAUTION]
+> Remove sensitive text, credentials, personal paths and private information before sharing logs or screenshots.
+
+| Contact | Link |
+|---|---|
+| GitHub Issues | [Open an issue](https://github.com/AvaToch/AutoTyper/issues) |
+| Email | [ambroztimur@gmail.com](mailto:ambroztimur@gmail.com) |
+| Telegram | [@avatoch](https://t.me/avatoch) |
+
+---
+
+<div align="center">
+
+[**AvaToch**](https://github.com/AvaToch) · [Website](https://avatoch.github.io/) · [Releases](https://github.com/AvaToch/AutoTyper/releases)
+
+Copyright (c) 2026 AvaToch - All Rights Reserved
+
+[License](./LICENSE)
+
+</div>
